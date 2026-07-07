@@ -1,8 +1,4 @@
-"""Reusable example payloads for the prediction API.
-
-Keep sample request bodies here so the API routes stay focused on behavior and
-tests can reuse the same documented payloads without duplicating dictionaries.
-"""
+"""Reusable example questionnaire payloads for the prediction API."""
 
 PREDICTION_EXAMPLE = {
     "Age": 25,

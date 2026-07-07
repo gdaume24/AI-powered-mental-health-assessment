@@ -2,8 +2,8 @@ import sqlite3
 
 from fastapi.testclient import TestClient
 
+from mental_health_assessment.api.questionnaire_examples import PREDICTION_TEST_EXAMPLE
 from api import PREDICTIONS_DB_PATH, app
-from payload_examples import PREDICTION_TEST_EXAMPLE
 
 client = TestClient(app)
 
