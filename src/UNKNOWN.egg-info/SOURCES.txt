@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/UNKNOWN.egg-info/PKG-INFO
+src/UNKNOWN.egg-info/SOURCES.txt
+src/UNKNOWN.egg-info/dependency_links.txt
+src/UNKNOWN.egg-info/top_level.txt
+src/mental_health_assessment/__init__.py
+src/mental_health_assessment/nettoyage_donnees.py
+src/mental_health_assessment/training/__init__.py
+src/mental_health_assessment/training/import_data_from_bdd.py
+src/mental_health_assessment/training/insertion_des_donnees.py
+src/new_package/__init__.py

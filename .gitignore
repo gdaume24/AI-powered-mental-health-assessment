@@ -1,1 +1,4 @@
 /ressources
+.venv/
+venv/
+pycache/

@@ -8,8 +8,7 @@ currentdir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentfram
 parentdir = os.path.dirname(currentdir)
 sys.path.insert(0, parentdir)
 bdd_path = os.path.join(parentdir, "bdd_sqlite", "db.db")
-from EDA.stratégie_nettoyage_donnees import nettoyage_df
-
+from mental_health_assessment import nettoyage_df
 
 def charger_donnees(chemin_bdd):
 
@@ -19,10 +18,4 @@ def charger_donnees(chemin_bdd):
     print("Le jeu de donnée a été chargé à partir de la base de données.")
 
     return df
-
-
-
-
-if __name__ == "__main__":
-    print(charger_donnees(bdd_path))
 

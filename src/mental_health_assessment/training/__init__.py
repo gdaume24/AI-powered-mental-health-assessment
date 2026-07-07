@@ -1,0 +1,1 @@
+from .import_data_from_bdd import charger_donnees
