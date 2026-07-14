@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 import pandas as pd
 import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 
+from mental_health_assessment.paths import MODEL_PATH, PREDICTION_DB_PATH
 from mental_health_assessment.api.prediction_service import (
     load_model,
     parse_input_data,
@@ -18,10 +18,7 @@ from mental_health_assessment.api.prediction_service import (
 )
 from mental_health_assessment.api.questionnaire_examples import PREDICTION_EXAMPLE
 
-API_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = API_DIR.parent
-MODEL_PATH = PROJECT_ROOT / "1. Model training" / "models" / "model.pkl"
-PREDICTIONS_DB_PATH = API_DIR / "bdd_sqlite_predictions" / "predictions.db"
+PREDICTIONS_DB_PATH = PREDICTION_DB_PATH
 REQUIRED_FIELDS = set(PREDICTION_EXAMPLE)
 
 app = FastAPI(
@@ -31,7 +28,7 @@ app = FastAPI(
         "AI-powered healthcare API for medical data analysis and decision support. "
         "Designed to demonstrate the potential of machine learning in modern healthcare workflows. "
         "Available routes: GET / returns basic API information, GET /health checks whether the service is running and which model/database are configured, "
-        "and POST /predict returns a mental-health treatment prediction from a questionnaire payload."
+        "and POST /predict returns whether the questionnaire indicates a need for mental-health treatment."
     ),
 )
 model = load_model(MODEL_PATH)
