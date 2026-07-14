@@ -1,60 +1,85 @@
 # AI-powered mental health assessment
 
-Project for estimating the need for mental health medication, on answering a questionnaire.
-The questions are relatives to working conditions, the survey which has been used for training answerings AI algorithms has been done on IT workers 
+Educational applied-ML prototype for estimating whether workplace questionnaire responses indicate possible mental-health treatment/support needs.
 
-The project demonstrates a complete applied-ML workflow:
-  - exploratory analysis
-  - data cleaning
-  - model training
-  - API exposure
-  - UI
-  - Data persistence
+The dataset used for training is based on survey answers from IT workers. This project is a machine-learning engineering demo, not a medical product and not a diagnostic tool.
 
-## Stack:
-  - Python
-  - Pandas / NumPy
-  - Scikit-learn
-  - FastAPI
-  - Streamlit
-  - SQLite
+## What the project demonstrates
 
+- Exploratory data analysis.
+- Data cleaning and feature preparation.
+- Scikit-learn model training.
+- FastAPI prediction service.
+- Streamlit questionnaire UI.
+- SQLite prediction history for local/demo use.
+- API tests and healthcheck endpoint.
 
+## Stack
+
+- Python 3.11+
+- Pandas / NumPy
+- Scikit-learn
+- FastAPI / Uvicorn
+- Streamlit
+- SQLite
+- Pytest
 
 ## Repository structure
 
 ```text
-code/
-  EDA/                         exploratory data analysis
-  IA/                          model-training notebooks and requirements
-  api/                         FastAPI prediction service and API tests
-  app/                         Streamlit questionnaire UI
-  bdd_sqlite_predictions/      local demo database for prediction tracking                 
+0. Exploratory data analysis/     exploratory analysis and cleaning strategy
+1. Model training/                model-training notebooks and persisted model
+2. API/                           FastAPI prediction service and local SQLite DB
+3. UI app/                        Streamlit questionnaire UI
+src/mental_health_assessment/     reusable Python package helpers
+tests/api/                        FastAPI tests
 ```
 
-## Quick start — Mental-health API
+## Installation
 
 From the repository root:
 
 ```bash
-cd E1/code/api
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-uvicorn api:app --reload
+python -m pip install -e .
+```
+
+## Run the FastAPI service
+
+From the repository root:
+
+```bash
+cd "2. API"
+uvicorn api:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 Then open:
 
-- API root: http://127.0.0.1:8000/
-- Healthcheck: http://127.0.0.1:8000/health
-- Swagger docs: http://127.0.0.1:8000/docs
+```text
+API root:     http://127.0.0.1:8000/
+Healthcheck:  http://127.0.0.1:8000/health
+Swagger docs: http://127.0.0.1:8000/docs
+```
 
-## Run API tests
+## Run the Streamlit UI
+
+Start the API first, then in another terminal from the repository root:
 
 ```bash
-cd E1/code/api
+source .venv/bin/activate
+cd "3. UI app"
+API_BASE_URL=http://127.0.0.1:8000 streamlit run app.py
+```
+
+## Run tests
+
+From the repository root:
+
+```bash
+source .venv/bin/activate
 python -m pytest -q
 ```
 
@@ -65,24 +90,15 @@ The tests cover:
 - prediction endpoint;
 - rejection of unsafe malformed payloads.
 
-## Quick start — Streamlit UI
+## Portfolio angle
 
-Start the API first, then in another terminal:
+> I built an end-to-end applied machine-learning prototype: from dataset analysis and model training to a FastAPI inference service, Streamlit questionnaire UI, SQLite prediction persistence, tests and documentation.
 
-```bash
-cd E1/code/app
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-streamlit run app.py
-```
+This project should be presented as an educational AI/healthcare prototype and an ML engineering workflow, not as a clinical diagnostic application.
 
-## Main portfolio angle
+## Responsible-use note
 
-I would present this as an AI application prototype rather than as a production medical product:
-
-> “I built an end-to-end AI training project: from dataset analysis and model training to a FastAPI service, Streamlit interface, prediction persistence, tests, and documentation. The project also includes a separate computer-vision experiment around iris recognition with TensorFlow/Keras.”
+The model was trained on a limited survey dataset and cannot replace medical advice. A public demo should include a visible disclaimer, avoid collecting personal health information, and either disable persistence or store only anonymized demo data.
 
 ## Security and ethics improvements already made
 
@@ -100,13 +116,24 @@ I would present this as an AI application prototype rather than as a production 
 - The model was trained for educational purposes on a limited dataset.
 - The Streamlit authentication is demo-grade and should be replaced before any real deployment.
 - The iris-recognition part is an experiment, not a hardened biometric product.
+- SQLite local file persistence is fragile for public hosting.
 
-## Next DevOps polish opportunities
+## Deployment roadmap
 
-Good next steps for an Ikki League / DevOps-oriented portfolio pass:
+Recommended public-demo architecture:
+
+```text
+Browser
+  -> Streamlit UI service
+      -> FastAPI prediction service
+          -> model.pkl
+          -> SQLite demo DB or managed Postgres/Supabase/Neon
+```
+
+Good next steps:
 
 - Add Dockerfile for the FastAPI service.
-- Add docker-compose for API + Streamlit.
-- Add a GitHub Actions workflow running API tests.
-- Add a Kubernetes manifest demo for API deployment.
-- Add Terraform documentation showing how it could be deployed on AWS.
+- Add Dockerfile for the Streamlit UI.
+- Add docker-compose for API + UI.
+- Add GitHub Actions running API tests.
+- Replace local SQLite with managed Postgres for a more robust hosted demo, or disable persistence in public demo mode.
