@@ -12,6 +12,8 @@ from mental_health_assessment.paths import PREDICTION_DB_PATH
 
 APP_DIR = Path(__file__).resolve().parent
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
+# Mode démo public : pas d'écran de connexion, le visiteur utilise le compte de démonstration n°1.
+DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in {"1", "true", "yes"}
 PREDICTIONS_DB_PATH = PREDICTION_DB_PATH
 
 USERS = [
@@ -193,51 +195,55 @@ def show_prediction_result(payload: dict[str, Any]) -> None:
 
 st.set_page_config(page_title="Mental Health Assessment", page_icon="🧠")
 
-credentials = load_credentials()
-authenticator = stauth.Authenticate(
-    credentials,
-    cookie_name="mental_health_assessment",
-    cookie_key=os.getenv("AUTH_COOKIE_KEY", "demo-cookie-key"),
-    cookie_expiry_days=1,
-)
+if DEMO_MODE:
+    id_user = 1
+    st.info("Démo publique : aucune connexion requise. Les réponses ne sont pas liées à votre identité.")
+else:
+    credentials = load_credentials()
+    authenticator = stauth.Authenticate(
+        credentials,
+        cookie_name="mental_health_assessment",
+        cookie_key=os.getenv("AUTH_COOKIE_KEY", "demo-cookie-key"),
+        cookie_expiry_days=1,
+    )
 
-authenticator.login(
-    location="main",
-    fields={
-        "Form name": "Connexion",
-        "Username": "Identifiant",
-        "Password": "Mot de passe",
-        "Login": "Se connecter",
-    },
-)
+    authenticator.login(
+        location="main",
+        fields={
+            "Form name": "Connexion",
+            "Username": "Identifiant",
+            "Password": "Mot de passe",
+            "Login": "Se connecter",
+        },
+    )
 
-authentication_status = st.session_state.get("authentication_status")
-username = st.session_state.get("username")
-name = st.session_state.get("name")
+    authentication_status = st.session_state.get("authentication_status")
+    username = st.session_state.get("username")
+    name = st.session_state.get("name")
 
-if authentication_status is False:
-    st.error("Identifiant ou mot de passe incorrect.")
-    st.stop()
+    if authentication_status is False:
+        st.error("Identifiant ou mot de passe incorrect.")
+        st.stop()
 
-if authentication_status is not True:
-    st.info("Connectez-vous pour accéder au questionnaire.")
-    st.stop()
+    if authentication_status is not True:
+        st.info("Connectez-vous pour accéder au questionnaire.")
+        st.stop()
 
-if username is None:
-    st.error("Connexion invalide : identifiant utilisateur manquant.")
-    st.stop()
+    if username is None:
+        st.error("Connexion invalide : identifiant utilisateur manquant.")
+        st.stop()
 
-try:
-    id_user = get_user_id(username)
-except ValueError as exc:
-    st.error(str(exc))
-    st.stop()
+    try:
+        id_user = get_user_id(username)
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
 
-col1, col2 = st.columns([4, 2])
-with col1:
-    authenticator.logout(button_name="Se déconnecter", location="main")
-with col2:
-    st.text(f"Bienvenue {name}")
+    col1, col2 = st.columns([4, 2])
+    with col1:
+        authenticator.logout(button_name="Se déconnecter", location="main")
+    with col2:
+        st.text(f"Bienvenue {name}")
 
 questionnaire_payload = build_questionnaire_payload(id_user)
 
