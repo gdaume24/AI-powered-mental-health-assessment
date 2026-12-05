@@ -1,0 +1,53 @@
+# À chaque push sur main : lance les tests dans l'image, la publie sur GHCR, puis redéploie le VPS (si configuré).
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/mental-health-assessment
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Construire l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Tests (pytest dans l'image)
+        run: docker run --rm ${{ env.IMAGE }}:test pytest -q
+      - name: Publier sur GHCR
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          for tag in latest ${{ github.sha }}; do
+            docker tag ${{ env.IMAGE }}:test ${{ env.IMAGE }}:$tag
+            docker push ${{ env.IMAGE }}:$tag
+          done
+
+  deploy:
+    needs: image
+    if: github.event_name != 'pull_request' && vars.VPS_HOST != ''
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Redéployer via la stack infra (gdaume24/infra)
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ vars.VPS_HOST }}" >> ~/.ssh/known_hosts
+          ssh "${{ vars.VPS_USER }}@${{ vars.VPS_HOST }}" /opt/stack/scripts/deploy.sh

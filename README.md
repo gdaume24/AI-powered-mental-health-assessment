@@ -35,6 +35,14 @@ src/mental_health_assessment/     reusable Python package helpers
 tests/api/                        FastAPI tests
 ```
 
+## Run with Docker (recommended)
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8501. The same image runs both services: the FastAPI API (private, port 8000) and the Streamlit UI (public demo mode, no login). On every push to `main`, GitHub Actions runs the tests inside the image, publishes it to GHCR and redeploys the live demo.
+
 ## Installation
 
 From the repository root:

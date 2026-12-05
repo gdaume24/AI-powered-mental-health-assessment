@@ -1,0 +1,18 @@
+# Lancer la démo en local : docker compose up --build  ->  http://localhost:8501
+services:
+  api:
+    build: .
+    volumes:
+      - predictions:/app/2. API/bdd_sqlite_predictions   # historique SQLite partagé avec l'interface
+  ui:
+    build: .
+    command: ["streamlit", "run", "3. UI app/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
+    environment:
+      API_BASE_URL: http://api:8000
+      DEMO_MODE: "true"
+    volumes:
+      - predictions:/app/2. API/bdd_sqlite_predictions
+    ports: ["8501:8501"]
+    depends_on: [api]
+volumes:
+  predictions:
