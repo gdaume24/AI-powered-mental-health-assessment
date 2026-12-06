@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r requirements-app.txt
 COPY src ./src
 COPY ["1. Model training/models/model.pkl", "/app/1. Model training/models/model.pkl"]
 COPY ["2. API", "/app/2. API"]
-COPY ["3. UI app/app.py", "3. UI app/hashed_pw.pkl", "/app/3. UI app/"]
+COPY ["3. UI app/app.py", "3. UI app/hashed_pw.pkl", "3. UI app/favicon.png", "/app/3. UI app/"]
 COPY tests ./tests
 COPY pytest.ini .
 
