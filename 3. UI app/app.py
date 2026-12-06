@@ -193,7 +193,7 @@ def show_prediction_result(payload: dict[str, Any]) -> None:
     st.caption("Ce résultat est une estimation issue d'un modèle de démonstration et ne remplace pas l'avis d'un professionnel de santé.")
 
 
-st.set_page_config(page_title="Mental Health Assessment", page_icon="🧠")
+st.set_page_config(page_title="Santé mentale au travail · démo IA", page_icon=str(APP_DIR / "favicon.png"))
 
 if DEMO_MODE:
     id_user = 1
